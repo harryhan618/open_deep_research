@@ -86,6 +86,7 @@ async def tavily_search(
     summarization_model = init_chat_model(
         model=configurable.summarization_model,
         max_tokens=configurable.summarization_model_max_tokens,
+        base_url=get_base_url_for_model(configurable.summarization_model),
         api_key=model_api_key,
         tags=["langsmith:nostream"]
     ).with_structured_output(Summary).with_retry(
@@ -923,3 +924,22 @@ def get_tavily_api_key(config: RunnableConfig):
         return api_keys.get("TAVILY_API_KEY")
     else:
         return os.getenv("TAVILY_API_KEY")
+
+
+def get_base_url_for_model(model_name: str) -> str:
+    """Get the base URL for a specific model based on configuration."""
+    import os
+
+    # Get from environment variables for each model
+    configurable = Configuration.from_runnable_config({})
+
+    if model_name == configurable.research_model:
+        return os.getenv("RESEARCH_MODEL_BASE_URL", "http://127.0.0.1:8001/v1")
+    elif model_name == configurable.compression_model:
+        return os.getenv("COMPRESSION_MODEL_BASE_URL", "http://127.0.0.1:8001/v1")
+    elif model_name == configurable.final_report_model:
+        return os.getenv("FINAL_REPORT_MODEL_BASE_URL", "http://127.0.0.1:8001/v1")
+    elif model_name == configurable.summarization_model:
+        return os.getenv("SUMMARIZATION_MODEL_BASE_URL", "http://127.0.0.1:8001/v1")
+    else:
+        return os.getenv("OPENAI_BASE_URL", "http://127.0.0.1:8001/v1")
